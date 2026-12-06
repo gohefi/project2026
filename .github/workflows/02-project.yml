@@ -57,7 +57,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "${{ inputs.output_dir }}"
+          # Результаты генерируются CI и намеренно игнорируются в .gitignore,
+          # поэтому добавляем их принудительно (force-add).
+          git add -f "${{ inputs.output_dir }}/summary.json" "${{ inputs.output_dir }}/report.md"
           if git diff --cached --quiet; then
             echo "Результат не изменился — коммит не требуется"
           else
