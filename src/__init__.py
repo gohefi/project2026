@@ -1,1 +1,1 @@
-"""Примеры для старта творческого проекта."""
+"""Dataset quality analyzer package."""

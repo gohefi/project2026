@@ -1,0 +1,51 @@
+name: Quality CI
+
+# Контроль качества собственного кода проекта.
+# Запускается автоматически при изменениях в репозитории
+# (push в основную ветку и в рабочую ветку, а также pull request).
+on:
+  push:
+    branches: [main, "arena/bfa70ca5-project2026"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: "[QUALITY] Статический анализ и стиль (ruff)"
+        run: |
+          echo "Что проверяем: соответствие кода правилам линтера и форматирования"
+          echo "Как проверяем: ruff check . && ruff format --check ."
+          python -m ruff check .
+          python -m ruff format --check .
+
+      - name: "[QUALITY] Функциональные тесты проекта (pytest)"
+        run: |
+          echo "Что проверяем: реальное поведение analyzer (подсчёты, дубликаты,"
+          echo "обработка пустого файла и отсутствующих столбцов, диапазон score)"
+          echo "Как проверяем: pytest -q (tests/test_analyzer.py)"
+          python -m pytest -q
+
+      - name: "[QUALITY] Гигиена репозитория (секреты/большие файлы)"
+        run: |
+          echo "Что проверяем: отсутствие секретов и крупных файлов под Git"
+          python scripts/repo_hygiene.py
+
+      - name: "[QUALITY] Декларация моделей ИИ (AI_MODELS.md)"
+        run: |
+          echo "Что проверяем: заполнена ли обязательная декларация AI_MODELS.md"
+          python scripts/check_ai_declaration.py
