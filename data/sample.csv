@@ -1,7 +1,7 @@
-category,item
-NLP,classification
-MCP,tool-call
-NLP,embeddings
-Agents,planning
-MCP,filesystem
-Agents,checkpoint
+id,category,value
+r1,NLP,0.9
+r2,MCP,0.7
+r3,Agents,0.5
+r1,NLP,0.8
+r4,,0.3
+r5,ML,

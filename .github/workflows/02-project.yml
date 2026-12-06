@@ -1,0 +1,66 @@
+name: Project CI
+
+# Полезная автоматизация проекта: запускает анализатор качества данных
+# на входном CSV и создаёт наблюдаемый результат (отчёт + сводка),
+# который сохраняется как артефакт и коммитится обратно в репозиторий.
+# Запуск вручную (workflow_dispatch) — разумно для генерации отчёта.
+on:
+  workflow_dispatch:
+    inputs:
+      input_file:
+        description: "CSV-файл для анализа"
+        required: false
+        default: "data/sample.csv"
+      output_dir:
+        description: "Папка для результата"
+        required: false
+        default: "results"
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: "[PROJECT] Запуск анализатора на входных данных"
+        run: |
+          echo "Вход: ${{ inputs.input_file }}"
+          echo "Выход: ${{ inputs.output_dir }}"
+          python -m src.cli --input "${{ inputs.input_file }}" --output "${{ inputs.output_dir }}"
+
+      - name: "[PROJECT] Сводка результата в логе"
+        run: |
+          echo "=== ${{ inputs.output_dir }}/summary.json ==="
+          cat "${{ inputs.output_dir }}/summary.json"
+
+      - name: "[PROJECT] Загрузка артефакта"
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-quality-report
+          path: "${{ inputs.output_dir }}"
+
+      - name: "[PROJECT] Коммит результата в репозиторий"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "${{ inputs.output_dir }}"
+          if git diff --cached --quiet; then
+            echo "Результат не изменился — коммит не требуется"
+          else
+            git commit -m "ci(project): обновить отчёт о качестве данных"
+            git push
+          fi
