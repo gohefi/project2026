@@ -1,0 +1,27 @@
+{
+  "source": "sample.csv",
+  "total_rows": 6,
+  "columns": [
+    "id",
+    "category",
+    "value"
+  ],
+  "column_fill_percent": {
+    "id": 100.0,
+    "category": 83.3,
+    "value": 83.3
+  },
+  "categories": {
+    "": 1,
+    "Agents": 1,
+    "MCP": 1,
+    "ML": 1,
+    "NLP": 2
+  },
+  "duplicate_ids": [
+    "r1"
+  ],
+  "empty_required_rows": 2,
+  "issue_count": 3,
+  "quality_score": 77.0
+}
